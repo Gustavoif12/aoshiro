@@ -12,7 +12,7 @@
       (function () {
         var t = null;
         try { t = localStorage.getItem("aoshiro_theme"); } catch (e) {}
-        if (t !== "dark" && t !== "light") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        if (t !== "dark" && t !== "light") t = "light"; // primeira vez: sempre claro
         var bg = t === "dark" ? "#0A1B2C" : "#E3EFF7";
         document.documentElement.style.background = bg;
         var m = document.querySelector('meta[name="theme-color"]');

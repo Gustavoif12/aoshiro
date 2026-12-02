@@ -392,14 +392,14 @@ const SupabaseConfigMessage = () => (
 );
 
 const THEME_STORAGE_KEY = "aoshiro_theme";
-/** Tema de partida (abertura e telas de login/cadastro): o último escolhido no Aoshiro neste aparelho;
- *  na primeira vez, o tema do sistema. Depois do login, o tema salvo no perfil prevalece. */
+/** Tema de partida (abertura e telas de login/cadastro): o último usado no Aoshiro neste aparelho;
+ *  na primeira vez, sempre o claro. Depois do login, o tema salvo no perfil prevalece. */
 const getStartupTheme = (): "dark" | "light" => {
   try {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
     if (stored === "dark" || stored === "light") return stored;
   } catch { /* sem storage */ }
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return "light";
 };
 
 const AppContent = ({ onReady }: { onReady?: () => void }) => {
@@ -678,7 +678,7 @@ const AppContent = ({ onReady }: { onReady?: () => void }) => {
       setGoalDeposits(nextDeposits);
       setCurrency(currencyValue);
       setLanguage(languageValue);
-      setDarkMode(Boolean(profile.dark_mode));
+      setDarkMode(Boolean(profile.dark_mode)); // toda conta começa no claro; a escolha do usuário fica salva no perfil
       setHideBalance(Boolean(profile.hide_balance));
       setNotificationsEnabled(Boolean(profile.notifications_enabled));
       return (budgetsRes.data ?? []).length > 0;
@@ -768,6 +768,12 @@ const AppContent = ({ onReady }: { onReady?: () => void }) => {
     if (!currentUser || dataLoading) return;
     try { localStorage.setItem(THEME_STORAGE_KEY, darkMode ? "dark" : "light"); } catch { /* sem storage */ }
   }, [darkMode, currentUser, dataLoading]);
+  // Mantém o fundo da página e a cor da barra do navegador iguais ao tema em uso.
+  useEffect(() => {
+    const bg = darkMode ? "#0A1B2C" : "#E3EFF7";
+    document.documentElement.style.background = bg;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
+  }, [darkMode]);
 
   // ----- RF024: tutoriais interativos -----
   useEffect(() => {
